@@ -55,8 +55,31 @@ def by_sector(rows):
     save(fig, "by_sector.png")
 
 
+def histogram(rows):
+    values = [r["emissions_t_co2e"] / 1e6 for r in rows]
+    fig, ax = chart("Распределение годовых выбросов объектов",
+                    "Выбросы одного объекта за год, млн т CO₂-экв.",
+                    "Число записей (логарифмическая шкала)")
+    ax.hist(values, bins=32, log=True, color=TEAL, edgecolor="white")
+    ax.set_ylim(bottom=0.6)
+    ax.set_yticks([1, 10, 100, 1000, 10000], ["1", "10", "100", "1 000", "10 000"])
+    save(fig, "histogram.png")
+
+
+def scatter(rows):
+    stations = power_rows(rows)
+    x = [r["activity"] / 1e6 for r in stations]
+    y = [r["emissions_t_co2e"] / 1e6 for r in stations]
+    fig, ax = chart("Выработка и выбросы электростанций",
+                    "Годовая выработка, ТВт·ч", "Годовые выбросы, млн т CO₂-экв.")
+    ax.scatter(x, y, s=16, alpha=0.35, color=BLUE, edgecolors="none")
+    save(fig, "scatter.png")
+
+
 if __name__ == "__main__":
     data = load_data()
     by_year(data)
     by_sector(data)
+    histogram(data)
+    scatter(data)
 
