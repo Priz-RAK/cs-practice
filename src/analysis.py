@@ -1,3 +1,5 @@
+import numpy as np
+
 from load_data import ROOT, load_data
 
 
@@ -57,9 +59,24 @@ def summarize(rows):
     return lines
 
 
+def numpy_stats(rows):
+    values = np.array([r["emissions_t_co2e"] for r in rows])
+    above_average = values[values > values.mean()]
+    table = np.array([[r["activity"], r["emissions_t_co2e"]] for r in power_rows(rows)])
+    return [
+        "\nNumPy",
+        f"Форма массива выбросов: {values.shape}",
+        f"Среднее: {values.mean():.2f} т CO₂-экв.",
+        f"Максимум: {values.max():.2f} т CO₂-экв.",
+        f"Строк выше среднего: {len(above_average)}",
+        f"Таблица электростанций (МВт·ч, т CO₂-экв.): {table.shape}",
+        f"Первые три строки и два столбца:\n{table[:3, :2]}",
+    ]
+
+
 if __name__ == "__main__":
     data = load_data()
-    answers = "\n".join(summarize(data))
+    answers = "\n".join(summarize(data) + numpy_stats(data))
     print(answers)
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results/answers.txt").write_text(answers + "\n", encoding="utf-8")
